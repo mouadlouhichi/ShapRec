@@ -1,0 +1,80 @@
+# Hyperparameter configurations for all experiments
+
+# Dataset-specific configurations
+datasets:
+  ml-100k:
+    min_user_interactions: 5
+    min_item_interactions: 5
+    test_ratio: 0.2
+    val_ratio: 0.1
+    
+  ml-1m:
+    min_user_interactions: 10
+    min_item_interactions: 10
+    test_ratio: 0.2
+    val_ratio: 0.1
+    
+  amazon-books:
+    min_user_interactions: 10
+    min_item_interactions: 10
+    test_ratio: 0.2
+    val_ratio: 0.1
+    
+  yelp:
+    min_user_interactions: 10
+    min_item_interactions: 10
+    test_ratio: 0.2
+    val_ratio: 0.1
+    
+  gowalla:
+    min_user_interactions: 15
+    min_item_interactions: 15
+    test_ratio: 0.2
+    val_ratio: 0.1
+
+# Model hyperparameters (tuned via grid search)
+models:
+  BPR-MF:
+    embedding_dim: [32, 64, 128]
+    learning_rate: [0.001, 0.01]
+    l2_reg: [1e-5, 1e-4, 1e-3]
+    
+  NCF:
+    embedding_dim: [32, 64]
+    hidden_dims: [[256, 128, 64], [128, 64, 32]]
+    dropout: [0.1, 0.2]
+    learning_rate: [0.001, 0.0001]
+    
+  LightGCN:
+    embedding_dim: [32, 64]
+    num_layers: [2, 3, 4]
+    learning_rate: [0.001, 0.0001]
+    l2_reg: [1e-5, 1e-4]
+    
+  SASRec:
+    embedding_dim: [32, 64]
+    num_heads: [1, 2, 4]
+    num_layers: [1, 2]
+    dropout: [0.1, 0.2, 0.3]
+    
+  BERT4Rec:
+    embedding_dim: [64, 128]
+    num_heads: [2, 4]
+    num_layers: [2, 3]
+    mask_prob: [0.15, 0.2, 0.3]
+    
+  ShapleyRec:
+    embedding_dim: [32, 64]
+    hidden_dims: [[256, 128, 64], [128, 64]]
+    shapley_samples: [100, 200, 500]
+    fairness_lambda: [0.0, 0.1, 0.3, 0.5]
+
+# Best hyperparameters (found after tuning)
+best_params:
+  ml-1m:
+    BPR-MF: {embedding_dim: 64, learning_rate: 0.01, l2_reg: 1e-4}
+    NCF: {embedding_dim: 64, hidden_dims: [256, 128, 64], dropout: 0.1, learning_rate: 0.001}
+    LightGCN: {embedding_dim: 64, num_layers: 3, learning_rate: 0.001, l2_reg: 1e-5}
+    SASRec: {embedding_dim: 64, num_heads: 2, num_layers: 2, dropout: 0.2}
+    BERT4Rec: {embedding_dim: 64, num_heads: 2, num_layers: 2, mask_prob: 0.2}
+    ShapleyRec: {embedding_dim: 64, hidden_dims: [256, 128, 64], shapley_samples: 500, fairness_lambda: 0.3}

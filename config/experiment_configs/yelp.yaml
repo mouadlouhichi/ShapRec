@@ -1,0 +1,89 @@
+# Yelp Dataset Experiment Configuration
+
+experiment:
+  name: "yelp_experiment"
+  description: "Full evaluation on Yelp business reviews"
+  seed: 42
+  num_runs: 5
+  device: "cuda"
+
+data:
+  datasets:
+    - name: "yelp"
+      min_user_interactions: 10
+      min_item_interactions: 10
+      test_ratio: 0.2
+      val_ratio: 0.1
+      max_interactions: 2000000
+
+models:
+  baselines:
+    - name: "Pop"
+      type: "traditional"
+      params: {}
+      
+    - name: "ItemKNN"
+      type: "traditional"
+      params:
+        k: 100
+        similarity: "cosine"
+        
+    - name: "BPR-MF"
+      type: "traditional"
+      params:
+        embedding_dim: 64
+        l2_reg: 0.0001
+        
+    - name: "NeuMF"
+      type: "neural"
+      params:
+        embedding_dim: 64
+        hidden_dims: [256, 128, 64]
+        dropout: 0.1
+        
+    - name: "LightGCN"
+      type: "graph"
+      params:
+        embedding_dim: 64
+        num_layers: 3
+        
+    - name: "SASRec"
+      type: "sequential"
+      params:
+        embedding_dim: 64
+        num_heads: 2
+        num_layers: 2
+        
+  proposed:
+    - name: "ShapleyRec"
+      type: "explainable"
+      params:
+        embedding_dim: 64
+        hidden_dims: [256, 128, 64]
+        num_feature_groups: 8
+        shapley_samples: 500
+        fairness_lambda: 0.3
+
+training:
+  batch_size: 2048
+  learning_rate: 0.001
+  epochs: 100
+  patience: 10
+
+evaluation:
+  metrics:
+    - "ndcg"
+    - "recall"
+    - "hit_rate"
+    - "mrr"
+  top_k_list: [5, 10, 20, 50]
+
+context_features:
+  - "city"
+  - "state"
+  - "categories"
+  - "stars"
+
+output:
+  results_dir: "results/yelp"
+  figures_dir: "paper/figures/yelp"

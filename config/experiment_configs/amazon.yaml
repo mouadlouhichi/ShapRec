@@ -1,0 +1,122 @@
+# Amazon Product Reviews Experiment Configuration
+
+experiment:
+  name: "amazon_experiment"
+  description: "Full evaluation on Amazon review datasets"
+  seed: 42
+  num_runs: 5
+  device: "cuda"
+
+data:
+  datasets:
+    - name: "amazon-books"
+      category: "Books"
+      min_user_interactions: 10
+      min_item_interactions: 10
+      test_ratio: 0.2
+      val_ratio: 0.1
+      max_interactions: 1000000
+      
+    - name: "amazon-electronics"
+      category: "Electronics"
+      min_user_interactions: 10
+      min_item_interactions: 10
+      test_ratio: 0.2
+      val_ratio: 0.1
+      max_interactions: 500000
+      
+    - name: "amazon-movies"
+      category: "Movies_and_TV"
+      min_user_interactions: 10
+      min_item_interactions: 10
+      test_ratio: 0.2
+      val_ratio: 0.1
+      max_interactions: 500000
+
+models:
+  baselines:
+    - name: "Pop"
+      type: "traditional"
+      params: {}
+      
+    - name: "ItemKNN"
+      type: "traditional"
+      params:
+        k: 100
+        similarity: "cosine"
+        
+    - name: "BPR-MF"
+      type: "traditional"
+      params:
+        embedding_dim: 128
+        l2_reg: 0.0001
+        
+    - name: "NeuMF"
+      type: "neural"
+      params:
+        embedding_dim: 128
+        hidden_dims: [512, 256, 128]
+        dropout: 0.2
+        
+    - name: "VAE-CF"
+      type: "neural"
+      params:
+        embedding_dim: 128
+        hidden_dims: [256, 128]
+        
+    - name: "LightGCN"
+      type: "graph"
+      params:
+        embedding_dim: 128
+        num_layers: 3
+        
+    - name: "BERT4Rec"
+      type: "sequential"
+      params:
+        embedding_dim: 128
+        num_heads: 4
+        num_layers: 2
+        max_seq_length: 50
+        mask_prob: 0.2
+        
+  proposed:
+    - name: "ShapleyRec"
+      type: "explainable"
+      params:
+        embedding_dim: 128
+        hidden_dims: [512, 256, 128]
+        num_feature_groups: 16
+        shapley_samples: 500
+        fairness_lambda: 0.3
+
+training:
+  batch_size: 2048
+  learning_rate: 0.0005
+  epochs: 100
+  patience: 10
+  optimizer: "adam"
+  scheduler: "cosine"
+  warmup_epochs: 5
+  gradient_clip: 1.0
+  weight_decay: 0.00001
+
+evaluation:
+  metrics:
+    - "ndcg"
+    - "recall"
+    - "hit_rate"
+    - "mrr"
+  top_k_list: [5, 10, 20, 50]
+  num_neg_samples: 99
+
+provider_analysis:
+  enabled: true
+  provider_field: "brand"
+  min_items_per_provider: 5
+
+output:
+  save_models: true
+  save_predictions: false
+  save_explanations: true
+  results_dir: "results/amazon"
+  figures_dir: "paper/figures/amazon"

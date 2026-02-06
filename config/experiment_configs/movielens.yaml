@@ -1,0 +1,120 @@
+# MovieLens Experiment Configuration
+
+experiment:
+  name: "movielens_experiment"
+  description: "Full evaluation on MovieLens datasets"
+  seed: 42
+  num_runs: 5
+  device: "cuda"
+
+data:
+  datasets:
+    - name: "ml-100k"
+      min_user_interactions: 5
+      min_item_interactions: 5
+      test_ratio: 0.2
+      val_ratio: 0.1
+      
+    - name: "ml-1m"
+      min_user_interactions: 10
+      min_item_interactions: 10
+      test_ratio: 0.2
+      val_ratio: 0.1
+      
+    - name: "ml-10m"
+      min_user_interactions: 20
+      min_item_interactions: 20
+      test_ratio: 0.2
+      val_ratio: 0.1
+
+models:
+  baselines:
+    - name: "Pop"
+      type: "traditional"
+      params: {}
+      
+    - name: "ItemKNN"
+      type: "traditional"
+      params:
+        k: 50
+        similarity: "cosine"
+        
+    - name: "BPR-MF"
+      type: "traditional"
+      params:
+        embedding_dim: 64
+        l2_reg: 0.0001
+        
+    - name: "NeuMF"
+      type: "neural"
+      params:
+        embedding_dim: 64
+        hidden_dims: [256, 128, 64]
+        dropout: 0.1
+        
+    - name: "LightGCN"
+      type: "graph"
+      params:
+        embedding_dim: 64
+        num_layers: 3
+        
+    - name: "SASRec"
+      type: "sequential"
+      params:
+        embedding_dim: 64
+        num_heads: 2
+        num_layers: 2
+        max_seq_length: 50
+        
+  proposed:
+    - name: "ShapleyRec"
+      type: "explainable"
+      params:
+        embedding_dim: 64
+        hidden_dims: [256, 128, 64]
+        num_feature_groups: 8
+        shapley_samples: 500
+        fairness_lambda: 0.3
+
+training:
+  batch_size: 1024
+  learning_rate: 0.001
+  epochs: 100
+  patience: 10
+  optimizer: "adam"
+  scheduler: "cosine"
+  warmup_epochs: 5
+  gradient_clip: 1.0
+  weight_decay: 0.00001
+
+evaluation:
+  metrics:
+    - "ndcg"
+    - "recall"
+    - "hit_rate"
+    - "mrr"
+    - "precision"
+    - "map"
+  top_k_list: [5, 10, 20, 50]
+  num_neg_samples: 99
+
+shapley:
+  method: "monte_carlo"
+  num_samples: 500
+  convergence_threshold: 0.01
+  batch_size: 64
+
+fairness:
+  enabled: true
+  lambda_values: [0.0, 0.1, 0.2, 0.3, 0.5]
+  metrics:
+    - "gini"
+    - "exposure_disparity"
+    - "provider_fairness"
+
+output:
+  save_models: true
+  save_predictions: true
+  save_explanations: true
+  results_dir: "results/movielens"
+  figures_dir: "paper/figures/movielens"

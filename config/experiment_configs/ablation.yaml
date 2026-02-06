@@ -1,0 +1,85 @@
+# Ablation Study Configuration
+
+experiment:
+  name: "ablation_study"
+  description: "Component-wise analysis of ShapleyRec"
+  seed: 42
+  num_runs: 5
+  device: "cuda"
+
+data:
+  dataset: "ml-1m"
+  min_user_interactions: 10
+  min_item_interactions: 10
+  test_ratio: 0.2
+  val_ratio: 0.1
+
+variants:
+  - name: "base"
+    description: "Base NCF model without Shapley components"
+    config:
+      num_feature_groups: 1
+      use_attention: false
+      shapley_samples: 0
+      fairness_lambda: 0.0
+      
+  - name: "base+attention"
+    description: "Base model with feature group attention"
+    config:
+      num_feature_groups: 8
+      use_attention: true
+      shapley_samples: 0
+      fairness_lambda: 0.0
+      
+  - name: "base+attention+shapley"
+    description: "With Shapley-based feature weighting"
+    config:
+      num_feature_groups: 8
+      use_attention: true
+      shapley_samples: 100
+      fairness_lambda: 0.0
+      
+  - name: "base+attention+fairness"
+    description: "With fairness regularization"
+    config:
+      num_feature_groups: 8
+      use_attention: true
+      shapley_samples: 0
+      fairness_lambda: 0.3
+      
+  - name: "full"
+    description: "Full ShapleyRec model"
+    config:
+      num_feature_groups: 8
+      use_attention: true
+      shapley_samples: 500
+      fairness_lambda: 0.3
+
+base_model:
+  embedding_dim: 64
+  hidden_dims: [256, 128, 64]
+  dropout: 0.1
+
+training:
+  batch_size: 1024
+  learning_rate: 0.001
+  epochs: 100
+  patience: 10
+
+evaluation:
+  metrics:
+    - "ndcg"
+    - "recall"
+    - "hit_rate"
+    - "mrr"
+  top_k_list: [5, 10, 20]
+
+analysis:
+  component_contribution: true
+  statistical_tests: true
+  visualization: true
+
+output:
+  results_dir: "results/ablation"
+  figures_dir: "paper/figures/ablation"
+  latex_tables: true
